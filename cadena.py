@@ -23,7 +23,7 @@ class SimpleRetriever:
         consulta = query.lower()
         resultados = []
         for entrada in MANUAL:
-            if any(palabra in consulta for palabras in entrada["palabras"]):
+            if any(palabras in consulta for palabras in entrada["palabras"]):
                 resultados.append(
                     {
                         "page_content": entrada["page_content"],
