@@ -6,7 +6,7 @@
 from fastapi import FastAPI, status, HTTPException, Path #importamos FastAPI
 
 #Pydantic: Establecer clases y validar información (importar esquemas)
-from esquemas import Consulta, Respuesta, EstadoEnvio
+from esquemas import Consulta, Respuesta, EstadoEnvio, ErrorRespuesta
 
 #Annotated es una forma de pegar metadatos y reglas de validación para un parámetro
 from typing import Annotated
@@ -18,6 +18,11 @@ from cadena import chain
 app = FastAPI(title="API de ejemplos en clase", version="0.1.0") #Construye mi aplicación
 
 registrar(app) #Activar mis manejadores personalizados
+
+ERRORES = {
+    404: {"model": ErrorRespuesta, "description": "El recurso no existe."},
+    422: {"model": ErrorRespuesta, "description": "Entrada invalida."},
+}
 
 #@app.metodo("/ruta")
 #def funcion(): #Accion y respuesta que quiero entregar al usuario
@@ -61,7 +66,8 @@ def consultar_v1(datos: dict): #datos = {'pregunta': '¿Cuánto tengo para hacer
         "/consultas_v2", 
         summary="Consulta de manual", 
         tags=["consultas"],
-        response_model=Respuesta)
+        response_model=Respuesta,
+        responses={422: ERRORES[422]})
 def consultar_v2(datos: Consulta):
     #Consulta debe ser a mi cadena
     texto, fuentes = chain.invoke(datos.pregunta)
@@ -76,6 +82,7 @@ PEDIDOS = {
 @app.get(
     "/envios/{pedido_id}",
     response_model=EstadoEnvio,
+    responses=ERRORES,
     summary="Consulta de envíos",
     tags=["envios"]
 )
